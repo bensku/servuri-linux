@@ -34,7 +34,7 @@ RUN systemctl mask foomuuri-dbus.service foomuuri-monitor.service
 # Install a bunch of software
 # additional networking troubleshooting utils
 # foomuuri deps
-# container runtime
+# container runtimes
 # shell stuff
 # misc admin tools
 # SSH server
@@ -44,7 +44,7 @@ RUN systemctl mask foomuuri-dbus.service foomuuri-monitor.service
 RUN zypper install -y \
     iputils traceroute mtr bind-utils tcpdump netcat-openbsd nftables \
     python314 \
-    podman \
+    podman crun-krun crun-vm \
     bash-completion jq less \
     nano htop ncdu \
     openssh-server \
