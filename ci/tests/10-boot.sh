@@ -16,7 +16,7 @@ esac
 
 # Catches services that crashed and were restarted, which is-system-running won't see.
 # Strict for the services we care about; other units can have harmless boot races
-# (e.g. kbdsettings getting stopped during the fbcon switch), so those only warn.
+# (e.g. a unit restarted mid-run by a udev-triggered restart), so those only warn.
 CORE_UNITS="sshd systemd-networkd chronyd foomuuri nebula-netavarkd"
 gcheck "core services did not fail/restart during this boot" "
     ! journalctl -b --no-pager -q -o cat -g 'Failed with result' \

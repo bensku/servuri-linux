@@ -35,6 +35,6 @@ check "published port 80 is reachable from outside" http_reachable 80
 # ...but anything not explicitly allowed is dropped by foomuuri
 check "published port 8081 is blocked by the firewall" http_blocked 8081
 gcheck "port 8081 container is up (so the block is the firewall's doing)" "
-    podman exec ci-web-8081 wget -q -O- http://127.0.0.1:8081/index.html | grep -q servuri-ci"
+    podman exec ci-web-8081 wget -q -O- http://127.0.0.1:8081/index.html | grep servuri-ci >/dev/null"
 
 vm_ssh "$VM" 'podman rm -f ci-web-80 ci-web-8081' >/dev/null 2>&1 || true

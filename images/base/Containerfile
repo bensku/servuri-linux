@@ -32,6 +32,9 @@ RUN zypper dup -y \
     ca-certificates ca-certificates-mozilla \
     skopeo
 RUN systemctl enable systemd-networkd
+# kbdsettings applies /etc/sysconfig/keyboard (all defaults here, keymap is from vconsole.conf)
+# It also causes spurious failures to appear on our tests, so disable
+RUN systemctl mask kbdsettings.service
 # Generate CA certificates and copy them somewhere that won't be deleted while bootc-ifying the image
 RUN update-ca-certificates && mv /var/lib/ca-certificates /etc/pki/ca-certificates
 
@@ -43,6 +46,8 @@ RUN bootc --version && bootupctl --version \
 
 # Install configs
 COPY images/base/config/. /
+# Bind /sysroot/boot to /boot, so that bootupd can find and update the bootloader
+RUN systemctl enable boot.mount
 
 # bootupd EFI grub hacks
 # Doesn't support secure boot! shim was causing boot-looping :/

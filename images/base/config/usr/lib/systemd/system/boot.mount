@@ -1,0 +1,25 @@
+# On composefs-booted bootc systems, /boot is not mounted when it is just a
+# directory on the root filesystem (no separate boot partition). ostree
+# bind-mounts sysroot/boot over /boot in its initramfs, but bootc's composefs
+# setup-root does not, which leaves /boot empty: bootupd then can't find its
+# state (bootupd-state.json) and `bootupctl update` silently does nothing.
+#
+# Read-only like /sysroot; bootupd remounts it rw in its own mount namespace.
+# A /boot entry in /etc/fstab (separate boot partition) overrides this unit.
+[Unit]
+Description=Physical /boot (bind mount from /sysroot)
+ConditionKernelCommandLine=composefs
+ConditionPathIsDirectory=/sysroot/boot/loader
+DefaultDependencies=no
+RequiresMountsFor=/sysroot
+Conflicts=umount.target
+Before=local-fs.target umount.target
+
+[Mount]
+What=/sysroot/boot
+Where=/boot
+Type=none
+Options=bind,ro
+
+[Install]
+WantedBy=local-fs.target

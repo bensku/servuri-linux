@@ -24,4 +24,15 @@ RUN if [ -n "$IMAGE_VERSION" ]; then \
         printf 'IMAGE_ID="servuri-linux"\nIMAGE_VERSION="%s"\n' "$IMAGE_VERSION" >> /usr/lib/os-release; \
     fi
 
+# Pin VERSION_ID so that rollbacks work. bootc names grub BLS entries
+# bootc_<ID>-<VERSION_ID>-<priority>.conf and relies on grub sorting them by filename;
+# grub ignores sort-key, so the entry with the highest VERSION_ID always boots by default,
+# and bootc's priority only decides between entries with the same VERSION_ID.
+# Tumbleweed's VERSION_ID is the snapshot date, so rolling back to an older snapshot would
+# not work. The value just has to be constant; it is numerically larger than any snapshot
+# date so that upgrades from images that still have dates boot the new image.
+# The snapshot stays in CPE_NAME, our release version in IMAGE_VERSION.
+RUN sed -i 's/^VERSION_ID=.*/VERSION_ID="99999999"/' /usr/lib/os-release \
+    && grep -qx 'VERSION_ID="99999999"' /usr/lib/os-release
+
 RUN bootc container lint

@@ -24,10 +24,13 @@ gcheck "root is composefs with fs-verity enforced" '
 gcheck "/usr is read-only" '! touch /usr/.ci-write-test 2>/dev/null'
 gcheck "/etc and /var are writable" 'touch /etc/.ci-write-test /var/.ci-write-test && rm /etc/.ci-write-test /var/.ci-write-test'
 
-# TODO: make fatal once bootupd finds its state on composefs (/boot is not mounted,
-# so bootupctl sees no components and `bootupctl update` silently does nothing)
+# bootupd keeps its state in /boot, which boot.mount bind-mounts from /sysroot/boot;
+# without it bootupctl sees no components and `bootupctl update` silently does nothing
 case "$FIRMWARE" in
     uefi) component=EFI ;;
     bios) component=BIOS ;;
 esac
-gwarn "bootupd manages the $component bootloader" "bootupctl status 2>&1 | grep -q '^Component $component'"
+# (no `bootupctl status | grep -q`: under pipefail, grep exiting early SIGPIPEs bootupctl)
+gcheck "bootupd manages the $component bootloader" "
+    out=\$(bootupctl status 2>&1)
+    grep -q '^Component $component' <<<\"\$out\" || { echo \"\$out\"; exit 1; }"
