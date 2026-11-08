@@ -1,25 +1,12 @@
 ARG IMAGE_BASE
 FROM registry.opensuse.org/opensuse/tumbleweed:latest AS base
 
-FROM base AS build
-
-RUN zypper dup -y && zypper install -y make cargo rust libostree-devel go-md2man
-
-RUN mkdir /home/build
-
-# Build bootc from submodule
-COPY bootc /home/build/bootc
-WORKDIR /home/build/bootc
-RUN make bin install-all DESTDIR=/output
-
-# Build bootupd from submodule
-COPY bootupd /home/build/bootupd
-WORKDIR /home/build/bootupd
-RUN make all install-all DESTDIR=/output
+# bootc + bootupd, built separately (images/_tools) so that they can be cached
+FROM ${IMAGE_BASE}/tools AS tools
 
 FROM base AS system
 
-COPY --from=build /output /
+COPY --from=tools /output /
 
 # First, update image. Then, install basic system software we'll want in ALL images:
 # Linux kernel, tools and misc firmware for baremetal
@@ -49,7 +36,10 @@ RUN systemctl enable systemd-networkd
 RUN update-ca-certificates && mv /var/lib/ca-certificates /etc/pki/ca-certificates
 
 # Install our build of bootc
-COPY --from=build /output /
+COPY --from=tools /output /
+# The binaries may have been built against older Tumbleweed libraries; make sure they still work
+RUN bootc --version && bootupctl --version \
+    || { echo "bootc/bootupd no longer run against current libraries; rebuild them (REBUILD_TOOLS=1)" >&2; exit 1; }
 
 # Install configs
 COPY images/base/config/. /

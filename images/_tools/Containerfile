@@ -1,0 +1,19 @@
+# bootc and bootupd built from the submodules, consumed by images/base.
+# ci/release.sh only rebuilds this when the submodules or this file change.
+FROM registry.opensuse.org/opensuse/tumbleweed:latest
+
+# libopenssl-devel must be explicit: otherwise zypper may satisfy pkgconfig(openssl)
+# with libressl-devel, which Rust openssl-sys refuses to build against once it's too new
+RUN zypper dup -y && zypper install -y make cargo rust libostree-devel go-md2man libopenssl-devel
+
+RUN mkdir /home/build
+
+# Build bootc from submodule
+COPY bootc /home/build/bootc
+WORKDIR /home/build/bootc
+RUN make bin install-all DESTDIR=/output
+
+# Build bootupd from submodule
+COPY bootupd /home/build/bootupd
+WORKDIR /home/build/bootupd
+RUN make all install-all DESTDIR=/output

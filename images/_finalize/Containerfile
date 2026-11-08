@@ -17,4 +17,11 @@ RUN cp -R /usr/etc/ssh /etc \
     && cp /usr/etc/chrony.conf /etc \
     && rm -r /usr/etc
 
+# Record the release version (set by ci/release.sh) where tests and hostnamectl can see it.
+# bootc's composefs status only reads the version from manifest annotations, not labels.
+ARG IMAGE_VERSION
+RUN if [ -n "$IMAGE_VERSION" ]; then \
+        printf 'IMAGE_ID="servuri-linux"\nIMAGE_VERSION="%s"\n' "$IMAGE_VERSION" >> /usr/lib/os-release; \
+    fi
+
 RUN bootc container lint
