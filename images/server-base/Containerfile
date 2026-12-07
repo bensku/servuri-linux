@@ -41,6 +41,7 @@ RUN systemctl mask foomuuri-dbus.service foomuuri-monitor.service
 # disk partitioning tools
 # TLP daemon to reduce power usage
 # NTP client for time sync
+# Journal shipping
 RUN zypper install -y \
     iputils traceroute mtr bind-utils tcpdump netcat-openbsd nftables \
     python314 \
@@ -50,7 +51,8 @@ RUN zypper install -y \
     openssh-server \
     util-linux parted growpart \
     tlp powertop \
-    chrony
+    chrony \
+    systemd-journal-remote
 RUN systemctl enable sshd \
     && systemctl enable tlp \
     && systemctl enable chronyd
