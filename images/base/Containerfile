@@ -8,6 +8,12 @@ FROM base AS system
 
 COPY --from=tools /output /
 
+# TEMPORARY: CVE-2026-157840 needs >= 7.4 (or 7.3.11); drop once Tumbleweed has it
+RUN zypper addrepo https://download.opensuse.org/repositories/Kernel:/stable/standard/Kernel:stable.repo \
+    && zypper --gpg-auto-import-keys refresh Kernel_stable \
+    && zypper install -y --from Kernel_stable kernel-default \
+    && zypper removerepo Kernel_stable
+
 # First, update image. Then, install basic system software we'll want in ALL images:
 # Linux kernel, tools and misc firmware for baremetal
 # ... and some CPU firmware, because bugfixes etc.
